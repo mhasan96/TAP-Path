@@ -5,7 +5,7 @@
 
 **Mehedi Hasan · Ashfak Yeafi · Md Khairul Islam**
 
-[Paper PDF](paper/paper.pdf) · [arXiv](https://arxiv.org/abs/2609.04071) · [Results](#reported-results) · [Code availability](#code-availability)
+[Paper PDF](paper/paper.pdf) · [arXiv](https://arxiv.org/abs/2609.04071) · [Results](#results) · [Code availability](#code-availability)
 
 **24.96% fewer encoder parameters · 35.20% lower analytical encoder FLOPs · 87.98% internal accuracy**
 
@@ -13,13 +13,13 @@
 
 ![TAP-Path architecture: patch selection, structural compression, token pruning, and reliability evaluation](assets/architecture.png)
 
-*Architecture from Figure 3 of the accompanying manuscript.*
+*TAP-Path architecture: block selection, token pruning, and feature aggregation.*
 
 ## Overview
 
 TAP-Path reduces the size and computation of Virchow2 for pathology classification. It removes selected transformer blocks, keeps the most useful image tokens for each input, and combines features from several retained layers. The study evaluates classification accuracy, confidence calibration, error detection, and performance on external cohorts.
 
-**Research status:** preprint / manuscript under review. The linked arXiv version and the accompanying manuscript may differ in wording and experimental detail; the local [paper PDF](paper/paper.pdf) is the source for the tables below. This repository currently contains the paper, figures, and research documentation.
+**Research status:** preprint; manuscript under review.
 
 ## Method
 
@@ -41,9 +41,9 @@ TAP-Path reduces the size and computation of Virchow2 for pathology classificati
 
 Architecture selection, task-head optimization, calibration, and threshold development exclude the internal test set and CPTAC cohorts. CPTAC counts refer to WSIs, not verified unique patients. Its two represented classes provide limited cross-cohort evidence rather than 32-class external validation.
 
-## Reported results
+## Results
 
-All values below are reported in the accompanying manuscript; they have not been independently rerun for this repository. TAP-Path discrimination and reliability values are **mean ± standard deviation over three task-head seeds**.
+Classification and reliability metrics are **mean ± standard deviation over three task-head seeds**.
 
 | Metric | TAP-Path |
 | --- | ---: |
@@ -71,7 +71,7 @@ All values below are reported in the accompanying manuscript; they have not been
 
 ![Internal accuracy versus parameter count and analytical compute](assets/efficiency.png)
 
-*Figure 6: accuracy-efficiency trade-offs. The source figure also includes the manuscript's higher-compute fusion comparisons. Encoder FLOPs are analytical estimates, not measured full-slide throughput.*
+*Accuracy versus model size and computation, including higher-compute fusion configurations. Encoder FLOPs are analytical estimates.*
 
 ### Frozen CPTAC transfer
 
@@ -98,12 +98,12 @@ The primary head uses AdamW, learning rate 7e-4, weight decay 2e-4, batch size 3
 
 - The final deployed model remains large; the reductions are relative to the full Virchow2 encoder.
 - Analytical FLOP savings do not directly establish equivalent wall-clock, energy, or end-to-end WSI throughput gains.
-- The reported baseline differences are observed comparisons; the manuscript does not provide paired baseline prediction files for a paired significance test.
+- Paired significance testing of the baseline differences remains to be completed.
 - Retrospective reliability evaluation does not establish clinical decision utility or prospective deployment performance.
 
 ## Code availability
 
-**Code will be available upon acceptance of the paper.** Source code, model weights, and execution commands are not included in this documentation release.
+**Code will be available upon acceptance of the paper.** Source code and model weights will accompany the release.
 
 ## Citation
 
@@ -119,6 +119,6 @@ The primary head uses AdamW, learning rate 7e-4, weight decay 2e-4, batch size 3
 }
 ```
 
-The citation follows the public arXiv title. Figure provenance is recorded in [assets/README.md](assets/README.md). TCGA, CPTAC, and pretrained model access remain subject to their original providers' terms.
+See [project figures](assets/README.md). TCGA, CPTAC, and pretrained model access remain subject to their original providers' terms.
 
 [Research profile](https://github.com/mhasan96) · [Website](https://sites.google.com/view/i-am-mehedi) · [Contact](mailto:hasanme1@msu.edu)
