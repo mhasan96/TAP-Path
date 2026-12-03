@@ -17,16 +17,16 @@
 
 ## Overview
 
-TAP-Path compresses the pretrained Virchow2 parent encoder directly for a downstream pathology task. It combines validation-constrained, non-contiguous transformer-block selection with input-adaptive token pruning and a lightweight multi-depth gated task head. The objective is to reduce the deployed encoder footprint while examining discrimination, calibration, failure detection, and transfer together.
+TAP-Path reduces the size and computation of Virchow2 for pathology classification. It removes selected transformer blocks, keeps the most useful image tokens for each input, and combines features from several retained layers. The study evaluates classification accuracy, confidence calibration, error detection, and performance on external cohorts.
 
 **Research status:** preprint / manuscript under review. The linked arXiv version and the accompanying manuscript may differ in wording and experimental detail; the local [paper PDF](paper/paper.pdf) is the source for the tables below. This repository currently contains the paper, figures, and research documentation.
 
 ## Method
 
-1. **Construct image-level patch bags.** Select 12 regions per image from multiple source crop scales. A training-only patch probe supports a deterministic selection manifest that balances confidence, diversity, and entropy.
-2. **Select and remove blocks.** Screen task-adaptive, non-contiguous block configurations using development data, then physically remove unselected blocks rather than leaving inactive parameters resident.
-3. **Prune patch tokens.** Apply input-adaptive token selection in the late hierarchy. The locked model retains **24 of 32 blocks** and **70% of patch tokens after the pruning point**.
-4. **Recover complementary features.** Combine four retained-depth representations through a gated task head.
+1. **Construct image-level patch bags.** Select 12 regions per image at different crop scales. A probe trained only on training data helps select patches based on confidence, diversity, and entropy.
+2. **Select and remove blocks.** Use development data to choose which transformer blocks to keep. The selected blocks need not be consecutive; unused blocks are removed from the model.
+3. **Prune patch tokens.** Select image tokens in later layers based on each input. The final model retains **24 of 32 blocks** and **70% of patch tokens after the pruning point**.
+4. **Combine features across layers.** A gated classification head combines representations from four retained layers.
 5. **Evaluate reliability.** Use validation-only temperature scaling, proper scoring rules, failure detection, selective prediction, rare-class analysis, and bootstrap uncertainty.
 
 ## Evaluation protocol
@@ -81,7 +81,7 @@ All values below are reported in the accompanying manuscript; they have not been
 | UCEC | 224 | 94.79 ± 1.44 |
 | Pooled | 433 | 91.22 ± 0.83 |
 
-Present-class balanced accuracy is **91.10 ± 0.81%**. This is complementary transfer evidence for CCRCC and UCEC; it does not establish superiority across all models or pan-cancer external generalization.
+Present-class balanced accuracy is **91.10 ± 0.81%**. These results cover CCRCC and UCEC only. Broader external evaluation is needed to assess performance across other cancer types.
 
 <details>
 <summary><strong>Class-level analysis and reproducibility details</strong></summary>
@@ -90,13 +90,13 @@ Present-class balanced accuracy is **91.10 ± 0.81%**. This is complementary tra
 
 *Figure 9: class-level internal test analysis.*
 
-The primary head uses AdamW, learning rate 7e-4, weight decay 2e-4, batch size 384, a maximum of 130 epochs, and early stopping patience 18. Task-head seeds are 42, 123, and 2026. Calibration is fitted on validation data only. A separate rare-aware operating analysis changes the head objective after the encoder is locked; it must not be conflated with the primary result.
+The primary head uses AdamW, learning rate 7e-4, weight decay 2e-4, batch size 384, a maximum of 130 epochs, and early stopping patience 18. Task-head seeds are 42, 123, and 2026. Calibration is fitted on validation data only. A separate rare-aware operating analysis changes the head objective after the encoder is locked; its results are separate from the primary experiment.
 
 </details>
 
 ## Scope and limitations
 
-- The final deployed model remains large; the study improves efficiency within the high-capacity pathology-model regime.
+- The final deployed model remains large; the reductions are relative to the full Virchow2 encoder.
 - Analytical FLOP savings do not directly establish equivalent wall-clock, energy, or end-to-end WSI throughput gains.
 - The reported baseline differences are observed comparisons; the manuscript does not provide paired baseline prediction files for a paired significance test.
 - Retrospective reliability evaluation does not establish clinical decision utility or prospective deployment performance.
